@@ -155,6 +155,19 @@ class Parsing(unittest.TestCase):
         self.assertEqual(meter.window_kind(3 * 3600, "session"), {"kind": "hours", "n": 3})
         self.assertEqual(meter.window_kind(30 * 86400, "weekly"), {"kind": "days", "n": 30})
 
+    def test_window_kind_boundaries(self):
+        # a 5 hour window is the session; 6 to 8 days is the weekly window; in between it is named by length
+        self.assertEqual(meter.window_kind(5 * 3600, "weekly"), {"kind": "session"})
+        self.assertEqual(meter.window_kind(4.6 * 3600, "weekly"), {"kind": "session"})
+        self.assertEqual(meter.window_kind(47 * 3600, "session"), {"kind": "hours", "n": 47})
+        self.assertEqual(meter.window_kind(48 * 3600, "session"), {"kind": "days", "n": 2})
+        self.assertEqual(meter.window_kind(47.6 * 3600, "session"), {"kind": "hours", "n": 48})
+        self.assertEqual(meter.window_kind(6 * 86400, "session"), {"kind": "weekly"})
+        self.assertEqual(meter.window_kind(8 * 86400, "session"), {"kind": "weekly"})
+        self.assertEqual(meter.window_kind(9 * 86400, "session"), {"kind": "days", "n": 9})
+        self.assertEqual(meter.window_kind(5 * 86400, "session"), {"kind": "days", "n": 5})
+        self.assertEqual(meter.window_kind(9.6 * 86400, "session"), {"kind": "days", "n": 10})
+
     def test_to_epoch(self):
         self.assertEqual(meter.to_epoch(1789463537), 1789463537)
         self.assertEqual(meter.to_epoch(1789463537000), 1789463537)
